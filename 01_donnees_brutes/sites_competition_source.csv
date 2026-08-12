@@ -1,0 +1,10 @@
+code,nom,pole,disciplines,nb_discipline,type_capacite,statut,latitude,longitude
+CID,Complexe Iba Mar Diop,Dakar,"Athletisme, Boxe, Futsal, Rugby a 7",4,Permanent renove,En rehabilitation,14.6708,-17.4442
+CTO,Complexe Tour de l'Oeuf,Dakar,"Natation, Basket 3x3, Breaking, Baseball5, Skateboard",5,Permanent renove,En rehabilitation,14.6937,-17.4573
+COW,Corniche Ouest,Dakar,"Cyclisme (depart/arrivee), 10 sports d'engagement",2,Site urbain / hub festif,Ouvert,14.687,-17.472
+CED,Centre Equestre de Diamniadio,Diamniadio,Equitation (saut d'obstacles),1,Permanent,Pret,14.728,-17.184
+ARN,Dakar Arena,Diamniadio,"Badminton, Futsal, Natation (partiel)",3,Permanent - 15000 places,Pret,14.734,-17.179
+SAW,Stade Abdoulaye Wade,Diamniadio,"Tir a l'arc, Ceremonie d'ouverture",2,Grand stade national,Pret,14.742,-17.172
+DEX,Centre des Expositions (Dakar Expo Center),Diamniadio,"Escrime, Tennis de table, Taekwondo, Wushu, Judo, Gymnastique, Boxe",7,Permanent polyvalent,Pret,14.731,-17.188
+SBW,Saly Plage Ouest,Saly,"Beach handball, Beach volley, Lutte de plage, Aviron cotier, Voile, Triathlon",6,Temporaire amenage,En amenagement,14.445,-17.008
+VOJ,Village Olympique de la Jeunesse,Diamniadio,Hebergement des athletes,0,Campus universitaire,Noeud logistique,14.736,-17.185

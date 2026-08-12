@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport — IDS JOJ Dakar 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="assets/css/site.css" rel="stylesheet">
+<style>
+  .check-list li { padding:.4rem 0; border-bottom:1px dashed var(--border); font-size:.92rem; }
+  .check-list li:last-child { border-bottom:none; }
+  .incident-card { border-left:4px solid var(--status-critical); }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-ids sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><i class="bi bi-globe-americas"></i> IDS JOJ Dakar<span class="badge-mini ms-1">2026</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav1">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav1">
+      <ul class="navbar-nav ms-auto gap-lg-2">
+        <li class="nav-item"><a class="nav-link" href="index.html">Accueil</a></li>
+        <li class="nav-item"><a class="nav-link" href="carte.html">Carte interactive</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">Tableau de bord</a></li>
+        <li class="nav-item"><a class="nav-link" href="metadonnees.html">Métadonnées</a></li>
+        <li class="nav-item"><a class="nav-link" href="inventaire.html">Inventaire</a></li>
+        <li class="nav-item"><a class="nav-link" href="reference.html">Référence</a></li>
+        <li class="nav-item"><a class="nav-link active" href="rapport.html">Rapport</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="section-title mb-4">
+    <div class="eyebrow">Journal du projet</div>
+    <h2 class="h3">Rapport d'exécution — de la donnée brute au géoportail</h2>
+    <p class="mb-0">Compte-rendu factuel des 8 phases réalisées, des vérifications effectuées et des incidents rencontrés en cours de production — voir aussi <code class="code-inline">README.md</code> à la racine du projet.</p>
+  </div>
+
+  <!-- Timeline des phases -->
+  <h5 class="fw-bold text-brand mb-3"><i class="bi bi-diagram-3"></i> Les 8 phases</h5>
+  <div class="timeline mb-5">
+
+    <div class="timeline-item">
+      <h5>Phase 0 — Préparation de l'environnement</h5>
+      <p class="small text-secondary mb-1">Arborescence <code class="code-inline">01_donnees_brutes/</code> … <code class="code-inline">05_geoportail/</code> créée. Logiciels vérifiés : PostgreSQL 16 (service actif), QGIS 4.2.0, GDAL/OGR (fournis avec QGIS).</p>
+      <span class="badge-statut ok">Terminée</span>
+    </div>
+
+    <div class="timeline-item">
+      <h5>Phase 1 — Collecte des données</h5>
+      <p class="small text-secondary mb-1">Limites administratives et réseau routier (OSM) déjà disponibles en shapefile, copiés dans <code class="code-inline">01_donnees_brutes/limites/</code>. Coordonnées officielles des 8 sites + Village Olympique extraites du classeur Excel.</p>
+      <span class="badge-statut ok">Terminée</span>
+    </div>
+
+    <div class="timeline-item">
+      <h5>Phase 2 — Base PostGIS</h5>
+      <p class="small text-secondary mb-1">Base <code class="code-inline">ids_joj2026</code> créée, extensions <code class="code-inline">postgis</code> / <code class="code-inline">postgis_topology</code> / <code class="code-inline">pgrouting</code> activées, schémas <code class="code-inline">reference</code> et <code class="code-inline">joj</code>, rôle <code class="code-inline">geoserver_ro</code> en lecture seule.</p>
+      <span class="badge-statut ok">Terminée</span>
+    </div>
+
+    <div class="timeline-item">
+      <h5>Phase 3 — Préparation des données</h5>
+      <p class="small text-secondary mb-1">Couches de référence vérifiées EPSG:4326, découpées à l'emprise Dakar/Thiès. Couche <code class="code-inline">sites_competition</code> générée par script (ogr2ogr) à partir des coordonnées officielles — 9 entités.</p>
+      <span class="badge-statut ok">Terminée</span> <span class="badge-statut warn">partielle — zones/accès/POI à numériser manuellement</span>
+    </div>
+
+    <div class="timeline-item">
+      <h5>Phase 4 — Chargement dans PostGIS</h5>
+      <p class="small text-secondary mb-1">5 couches chargées via ogr2ogr avec index spatial GiST systématique. Vérification : <code class="code-inline">ST_IsValid</code> = 0 géométrie invalide sur les 1 775 entités.</p>
+      <span class="badge-statut ok">Terminée</span>
+    </div>
+
+    <div class="timeline-item">
+      <h5>Phase 5 — Diffusion GeoServer</h5>
+      <p class="small text-secondary mb-1">Workspace <code class="code-inline">joj</code>, entrepôts <code class="code-inline">postgis_joj</code> / <code class="code-inline">postgis_reference</code>. 5 couches publiées, bounding box calculée automatiquement. WMS et WFS vérifiés en conditions réelles.</p>
+      <span class="badge-statut ok">Terminée</span>
+    </div>
+
+    <div class="timeline-item">
+      <h5>Phase 6 — Catalogage GeoNetwork</h5>
+      <p class="small text-secondary mb-1">5 fiches ISO 19139 insérées via CSW-Transaction. Voir l'incident Elasticsearch ci-dessous — les fiches existent en base, la reconstruction de l'index de recherche reste à finaliser.</p>
+      <span class="badge-statut warn">Terminée avec réserve</span>
+    </div>
+
+    <div class="timeline-item">
+      <h5>Phase 7 — Géoportail web</h5>
+      <p class="small text-secondary mb-1">Client Leaflet consommant les WMS/WFS de GeoServer, intégré dans le site complet (<a href="carte.html">page Carte interactive</a>), avec repli sur les données locales si un service est indisponible.</p>
+      <span class="badge-statut ok">Terminée</span>
+    </div>
+
+  </div>
+
+  <!-- Incidents -->
+  <h5 class="fw-bold text-brand mb-3"><i class="bi bi-tools"></i> Incidents techniques rencontrés &amp; résolutions</h5>
+  <div class="row g-3 mb-5">
+
+    <div class="col-md-6">
+      <div class="card-ids incident-card p-3 h-100">
+        <div class="fw-bold mb-1">Couches dupliquées, chemins <code class="code-inline">D:\</code> cassés</div>
+        <p class="small text-secondary mb-1">Le projet <code class="code-inline">IDS JOJ.qgz</code> référençait certaines couches sur un lecteur <code class="code-inline">D:\</code> inexistant sur cette machine.</p>
+        <p class="small mb-0"><strong>Résolution :</strong> les couches GeoJSON déjà préparées (chemins relatifs) ont été conservées telles quelles ; les données ont été réorganisées dans l'arborescence standard sans toucher au projet QGIS existant, pour ne rien casser.</p>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card-ids incident-card p-3 h-100">
+        <div class="fw-bold mb-1">GeoServer (Docker) ne joignait pas PostgreSQL (natif)</div>
+        <p class="small text-secondary mb-1"><code class="code-inline">pg_hba.conf</code> n'autorisait que <code class="code-inline">127.0.0.1</code> — le conteneur GeoServer était rejeté à l'authentification.</p>
+        <p class="small mb-0"><strong>Résolution :</strong> règle ajoutée pour le rôle <code class="code-inline">geoserver_ro</code> uniquement, restreinte aux sous-réseaux Docker (<code class="code-inline">172.18.0.0/16</code> et <code class="code-inline">192.168.65.0/24</code>) — principe du moindre privilège respecté.</p>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card-ids incident-card p-3 h-100">
+        <div class="fw-bold mb-1">Endpoint CSW d'écriture mal identifié</div>
+        <p class="small text-secondary mb-1">Les premiers appels <code class="code-inline">csw:Transaction</code> vers <code class="code-inline">/srv/eng/csw</code> renvoyaient un succès HTTP silencieux mais n'inséraient rien (service de découverte, lecture seule).</p>
+        <p class="small mb-0"><strong>Résolution :</strong> GeoNetwork a indiqué lui-même le bon point d'accès — <code class="code-inline">/srv/eng/csw-publication</code> — confirmé par une réponse <code class="code-inline">totalInserted=1</code> pour chacune des 5 fiches.</p>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card-ids incident-card p-3 h-100">
+        <div class="fw-bold mb-1">GeoNetwork ↔ Elasticsearch : <code class="code-inline">es.host=localhost</code> codé en dur</div>
+        <p class="small text-secondary mb-1">Les recherches CSW échouaient (« Connection refused ») malgré <code class="code-inline">ES_HOST=es</code> défini : l'image Docker ignore cette variable, <code class="code-inline">config.properties</code> pointait vers <code class="code-inline">localhost</code> (donc le conteneur lui-même) au lieu du conteneur Elasticsearch.</p>
+        <p class="small mb-0"><strong>Résolution :</strong> conteneur recréé avec <code class="code-inline">-Des.host=es</code> ajouté à <code class="code-inline">GN_CONFIG_PROPERTIES</code> (mécanisme de surcharge par propriété système), volumes de données préservés. La connexion Elasticsearch fonctionne désormais ; <strong>reconstruction de l'index de recherche encore à finaliser</strong> côté GeoNetwork.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Checklist finale -->
+  <h5 class="fw-bold text-brand mb-3"><i class="bi bi-list-check"></i> Checklist de validation finale</h5>
+  <div class="chart-panel mb-5">
+    <ul class="check-list list-unstyled mb-0" id="checklist"></ul>
+  </div>
+
+  <!-- Architecture -->
+  <h5 class="fw-bold text-brand mb-3"><i class="bi bi-diagram-2"></i> Architecture technique déployée</h5>
+  <div class="chart-panel mb-4">
+    <div class="table-responsive">
+      <pre class="small mb-0" style="white-space:pre; overflow-x:auto;">
+ SOURCES              PRODUCTION         SOCLE SERVEUR                    CONSOMMATION
+ ─────────            ──────────         ──────────────────────────      ────────────
+ Shapefiles limites ┐                    ┌─ PostgreSQL 16 + PostGIS ─┐
+ OSM routes         ├─▶ QGIS / ogr2ogr ─▶│  ids_joj2026              │
+ Excel (8 sites)     ┘  (nettoyage,      │  schémas reference / joj │──┐    ┌─ Site web complet ─┐
+                        reprojection)    └───────────────────────────┘  │    │  index / carte /   │
+                                                                          ├──▶│  dashboard /        │
+                                          ┌─ GeoServer (Docker :8600) ─┐  │    │  métadonnées / ... │
+                                          │  workspace joj — WMS/WFS  │──┘    └─────────────────────┘
+                                          └────────────────────────────┘
+                                          ┌─ GeoNetwork (Docker :8700) ┐
+                                          │  5 fiches ISO 19139 — CSW  │
+                                          └────────────────────────────┘</pre>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <div class="container text-center small">
+    Projet pédagogique — Jeux Olympiques de la Jeunesse, Dakar 2026 · Rapport d'exécution complet
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const items = [
+    { ok: true,  txt: "La base PostGIS contient toutes les couches, en EPSG:4326, avec index spatiaux." },
+    { ok: true,  txt: "Un SELECT COUNT(*) renvoie le bon nombre d'entités pour chaque couche (1 775 au total)." },
+    { ok: true,  txt: "Aucune géométrie invalide (ST_IsValid ne renvoie aucune ligne)." },
+    { ok: true,  txt: "Les URL GetCapabilities de GeoServer listent les 5 couches." },
+    { ok: true,  txt: "Le service WFS répond avec les attributs complets (vérifié sur sites_competition)." },
+    { ok: true,  txt: "Chaque couche a une fiche de métadonnées ISO 19139 insérée dans GeoNetwork (CSW-T, totalInserted=1 ×5)." },
+    { ok: false, txt: "L'index de recherche GeoNetwork (Elasticsearch) doit être reconstruit pour rendre les fiches découvrables via recherche." },
+    { ok: true,  txt: "Le géoportail affiche les couches, le sélecteur et les popups." },
+    { ok: false, txt: "HTTPS non activé — déploiement local de développement uniquement." },
+    { ok: false, txt: "Sauvegarde pg_dump non encore réalisée / restaurée." }
+  ];
+  const ul = document.getElementById("checklist");
+  items.forEach(i => {
+    const li = document.createElement("li");
+    li.innerHTML = `<i class="bi ${i.ok ? 'bi-check-circle-fill text-success' : 'bi-exclamation-circle-fill text-warning'} me-2"></i>${i.txt}`;
+    ul.appendChild(li);
+  });
+</script>
+</body>
+</html>

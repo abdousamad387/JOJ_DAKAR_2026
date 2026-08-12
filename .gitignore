@@ -1,0 +1,16 @@
+# Secrets locaux
+.env
+
+# OS / editeurs
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+
+# QGIS
+*.qgz~
+*.gpkg-journal
+*.qgz.lock
+
+# Sorties temporaires
+*.log

@@ -1,0 +1,62 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #13314A;
+}
+
+#entete {
+  background: #13314A;
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+}
+#entete h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+#entete p {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: #cfe0ee;
+}
+
+#carte {
+  position: absolute;
+  top: 58px;
+  bottom: 26px;
+  left: 0;
+  right: 0;
+}
+
+#pied {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  line-height: 26px;
+  background: #f2f5f7;
+  border-top: 1px solid #d8dfe4;
+  font-size: 0.75rem;
+  color: #55636b;
+  padding: 0 1rem;
+}
+
+.gn-popup h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  color: #1E7A46;
+}
+.gn-popup table {
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.gn-popup td {
+  padding: 1px 6px 1px 0;
+  vertical-align: top;
+}
+.gn-popup td.label {
+  color: #55636b;
+  white-space: nowrap;
+}

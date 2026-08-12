@@ -1,0 +1,79 @@
+name: ids-stack
+
+# Pile IDS JOJ Dakar 2026 : GeoServer (diffusion OGC) + GeoNetwork (catalogue) + Elasticsearch (index de recherche GeoNetwork)
+# PostgreSQL/PostGIS n'est PAS inclus ici : il tourne en natif sur la machine hote (service Windows),
+# et les conteneurs y accedent via host.docker.internal:5432 (voir 03_scripts/04_publication_geoserver.ps1).
+#
+# Correctif important (voir README.md, section Phase 6) : l'image geonetwork:4.4.5 utilisee ici
+# ignore les variables ES_HOST/ES_PORT/ES_PROTOCOL pour la connexion a Elasticsearch (bug de
+# l'entrypoint de cette image - ces variables ne sont jamais substituees dans WEB-INF/config.properties,
+# qui contient en dur "es.host=localhost"). Le contournement fonctionnel est de forcer la propriete
+# via une system property JVM (-Des.host=...), ajoutee ci-dessous a GN_CONFIG_PROPERTIES : cette
+# valeur surcharge bien la propriete du meme nom lue depuis config.properties.
+
+services:
+  geoserver:
+    image: kartoza/geoserver:2.25.2
+    container_name: geoserver
+    restart: unless-stopped
+    ports:
+      - "8600:8080"
+    environment:
+      INITIAL_MEMORY: 256M
+      MAXIMUM_MEMORY: 768M
+      GEOSERVER_ADMIN_USER: admin
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:?definir GEOSERVER_ADMIN_PASSWORD dans .env}
+      GEOSERVER_DATA_DIR: /opt/geoserver/data_dir
+      GEOWEBCACHE_CACHE_DIR: /opt/geoserver/data_dir/gwc
+    volumes:
+      - geoserver-data:/opt/geoserver/data_dir
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.28
+    container_name: gn-elasticsearch
+    restart: unless-stopped
+    environment:
+      ES_JAVA_OPTS: "-Xms256m -Xmx256m"
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+  geonetwork:
+    image: geonetwork:4.4.5
+    container_name: geonetwork
+    restart: unless-stopped
+    depends_on:
+      - es
+    ports:
+      - "8700:8080"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+      ES_HOST: es
+      ES_PORT: 9200
+      ES_PROTOCOL: http
+      KB_URL: "http://kibana:5601"
+      DATA_DIR: /catalogue-data
+      WEBAPP_CONTEXT_PATH: /geonetwork
+      # -Des.host=es / -Des.port=9200 / -Des.protocol=http : le vrai correctif (voir note en tete de fichier)
+      GN_CONFIG_PROPERTIES: >-
+        -Dgeonetwork.dir=/catalogue-data
+        -Dgeonetwork.formatter.dir=/catalogue-data/data/formatter
+        -Dgeonetwork.schema.dir=/opt/geonetwork/WEB-INF/data/config/schema_plugins
+        -Dgeonetwork.indexConfig.dir=/opt/geonetwork/WEB-INF/data/config/index
+        -Des.host=es
+        -Des.port=9200
+        -Des.protocol=http
+    volumes:
+      - geonetwork-catalogue-data:/catalogue-data
+      - geonetwork-data:/catalogue/data
+
+volumes:
+  geoserver-data:
+  es-data:
+  geonetwork-catalogue-data:
+  geonetwork-data:
